@@ -248,7 +248,7 @@
           <span id="statusText">Ready when you are</span>
         </span>
       </div>
-      <p class="substatus" id="substatus">You'll be talking with Ash, Central Pup's AI receptionist. Just speak naturally, like a phone call.</p>
+      <p class="substatus" id="substatus">You'll be talking with Rachel, Central Pup's AI receptionist. Just speak naturally, like a phone call.</p>
 
       <div class="actions">
         <button id="talkBtn" type="button">
@@ -333,14 +333,14 @@
           var s = typeof status === "string" ? status : (status && (status.status || status.state)) || "";
           s = String(s).toLowerCase();
           if (s === "live" || s === "connected" || s === "active") {
-            setState("live", "You're live — say hello!", "Ash can hear you. Speak naturally, and tap End call when you're done.");
+            setState("live", "You're live — say hello!", "Rachel can hear you. Speak naturally, and tap End call when you're done.");
           } else if (s === "connecting") {
-            if (state !== "live") setState("connecting", "Connecting…", "Allow microphone when asked — Ash will greet you in a moment.");
+            if (state !== "live") setState("connecting", "Connecting…", "Allow microphone when asked — Rachel will greet you in a moment.");
           } else if (s === "ended" || s === "disconnected" || s === "closed") {
             if (state !== "error") {
               setState("ended", "Call ended", userEnded
                 ? "Thanks for trying it. Tap Talk again any time to run another test call."
-                : "Ash wrapped up the call. Tap Talk again any time to run another test.");
+                : "Rachel wrapped up the call. Tap Talk again any time to run another test.");
             }
             session = null;
           }
@@ -356,7 +356,7 @@
           if (state === "connecting" || state === "live") return;
           userEnded = false;
           agentTalking = false;
-          setState("connecting", "Connecting…", "Allow microphone when asked — Ash will greet you in a moment.");
+          setState("connecting", "Connecting…", "Allow microphone when asked — Rachel will greet you in a moment.");
 
           import(SDK_URL).then(function (mod) {
             var RetellClient = mod.RetellClient || (mod.default && mod.default.RetellClient) || mod.default;
@@ -370,11 +370,11 @@
                 onEnd: function () { handleStatus("ended"); },
                 onAgentStartTalking: function () {
                   agentTalking = true;
-                  if (state === "live") substatus.textContent = "Ash is speaking…";
+                  if (state === "live") substatus.textContent = "Rachel is speaking…";
                 },
                 onAgentStopTalking: function () {
                   agentTalking = false;
-                  if (state === "live") substatus.textContent = "Your turn — Ash is listening.";
+                  if (state === "live") substatus.textContent = "Your turn — Rachel is listening.";
                 }
               }
             });
@@ -383,7 +383,7 @@
             }
           }).then(function () {
             if (state === "connecting") {
-              setState("live", "You're live — say hello!", "Ash can hear you. Speak naturally, and tap End call when you're done.");
+              setState("live", "You're live — say hello!", "Rachel can hear you. Speak naturally, and tap End call when you're done.");
             }
           }).catch(function (err) {
             if (state === "ended" && userEnded) return;
