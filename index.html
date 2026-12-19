@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Central Pup — AI Receptionist Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #123f3a;
+        --bg-deep: #0c2f2b;
+        --card: #fdfaf3;
+        --ink: #1d2b28;
+        --muted: #5b6b66;
+        --accent: #e8763a;
+        --accent-deep: #cf5f24;
+        --accent-ink: #ffffff;
+        --teal: #17685e;
+        --teal-soft: #e2efe9;
+        --line: #e4dccb;
+        --live: #1f9d63;
+        --error-bg: #fdecea;
+        --error-ink: #8c2b1d;
+        --shadow: 0 24px 60px rgba(4, 26, 22, 0.45);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a2a26;
+          --bg-deep: #061d1a;
+          --card: #14332e;
+          --ink: #f2ede1;
+          --muted: #b6c4bd;
+          --accent: #f08a4b;
+          --accent-deep: #e8763a;
+          --accent-ink: #231206;
+          --teal: #7fc9b8;
+          --teal-soft: #1b423b;
+          --line: #285047;
+          --live: #3ecf8e;
+          --error-bg: #47221c;
+          --error-ink: #ffb9a8;
+          --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(110% 70% at 50% -10%, rgba(232, 118, 58, 0.22), rgba(232, 118, 58, 0) 55%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        min-height: 100dvh;
+        color: var(--ink);
+        padding: 28px 16px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      main {
+        width: 100%;
+        max-width: 560px;
+        background: var(--card);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+        padding: 36px 28px 30px;
+        text-align: center;
+      }
+      .paw {
+        width: 64px; height: 64px;
+        margin: 0 auto 14px;
+        border-radius: 20px;
+        background: var(--teal-soft);
+        display: grid; place-items: center;
+      }
+      .paw svg { width: 36px; height: 36px; fill: var(--teal); }
+      h1 {
+        font-family: "Nunito", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.65rem, 6vw, 2.15rem);
+        line-height: 1.12;
+        margin: 0 0 10px;
+        letter-spacing: -0.01em;
+      }
+      .lede {
+        font-size: 1.06rem;
+        line-height: 1.55;
+        color: var(--muted);
+        margin: 0 auto 8px;
+        max-width: 42ch;
+      }
+      .lede strong { color: var(--ink); }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-family: "Nunito", sans-serif;
+        font-weight: 800;
+        font-size: 0.98rem;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: var(--teal-soft);
+        color: var(--teal);
+        margin: 18px 0 4px;
+        min-height: 40px;
+      }
+      .status .dot {
+        width: 11px; height: 11px; border-radius: 50%;
+        background: var(--muted);
+        flex: none;
+      }
+      .status[data-state="connecting"] .dot { background: var(--accent); animation: blink 1s ease-in-out infinite; }
+      .status[data-state="live"] { color: var(--live); }
+      .status[data-state="live"] .dot { background: var(--live); animation: pulse 1.6s ease-out infinite; }
+      .status[data-state="error"] { background: var(--error-bg); color: var(--error-ink); }
+      .status[data-state="error"] .dot { background: var(--error-ink); }
+      @keyframes blink { 50% { opacity: 0.3; } }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(31, 157, 99, 0.45); }
+        100% { box-shadow: 0 0 0 10px rgba(31, 157, 99, 0); }
+      }
+      .substatus {
+        min-height: 1.5em;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin: 8px auto 0;
+        max-width: 44ch;
+      }
+
+      .actions { margin: 22px 0 6px; display: grid; gap: 12px; justify-items: center; }
+      button {
+        font-family: "Nunito", sans-serif;
+        cursor: pointer;
+        border: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #talkBtn {
+        width: 100%;
+        max-width: 360px;
+        min-height: 72px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%);
+        color: var(--accent-ink);
+        font-size: 1.35rem;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        box-shadow: 0 12px 28px rgba(207, 95, 36, 0.38);
+        transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      }
+      #talkBtn svg { width: 26px; height: 26px; fill: currentColor; flex: none; }
+      #talkBtn:active:not(:disabled) { transform: scale(0.98); }
+      #talkBtn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+      #talkBtn:focus-visible, #endBtn:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+      #endBtn {
+        min-height: 56px;
+        min-width: 220px;
+        padding: 0 32px;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--error-ink);
+        border: 2px solid var(--error-ink);
+        font-size: 1.08rem;
+        font-weight: 800;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      #endBtn svg { width: 20px; height: 20px; fill: currentColor; }
+      body[data-call="connecting"] #endBtn,
+      body[data-call="live"] #endBtn { display: inline-flex; }
+
+      .mic-note {
+        display: flex; gap: 10px; align-items: flex-start;
+        text-align: left;
+        background: var(--teal-soft);
+        border-radius: 16px;
+        padding: 14px 16px;
+        margin: 20px 0 0;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        color: var(--ink);
+      }
+      .mic-note svg { width: 20px; height: 20px; fill: var(--teal); flex: none; margin-top: 2px; }
+
+      .try { text-align: left; margin-top: 26px; }
+      .try h2 {
+        font-family: "Nunito", sans-serif;
+        font-size: 1.02rem; font-weight: 900;
+        margin: 0 0 10px;
+      }
+      .try ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .try li {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 11px 14px;
+        font-size: 0.97rem;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .try li::before { content: "\201C"; }
+      .try li::after { content: "\201D"; }
+
+      .facts {
+        margin-top: 26px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .facts .prices {
+        font-family: "Nunito", sans-serif;
+        font-weight: 800;
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+      @media (min-width: 640px) {
+        body { align-items: center; padding-top: 40px; }
+        main { padding: 44px 44px 36px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .status .dot { animation: none !important; }
+        #talkBtn { transition: none; }
+      }
+    </style>
+  </head>
+  <body data-call="idle">
+    <main>
+      <div class="paw" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 13.2c2.9 0 5.6 2.3 5.6 4.7 0 1.6-1.2 2.6-2.9 2.6-1 0-1.7-.4-2.7-.4s-1.7.4-2.7.4c-1.7 0-2.9-1-2.9-2.6 0-2.4 2.7-4.7 5.6-4.7ZM6.1 8.4c1 .2 1.6 1.4 1.3 2.7-.3 1.2-1.3 2-2.3 1.8-1-.2-1.6-1.4-1.3-2.7.3-1.2 1.3-2 2.3-1.8Zm11.8 0c1-.2 2 .6 2.3 1.8.3 1.3-.3 2.5-1.3 2.7-1 .2-2-.6-2.3-1.8-.3-1.3.3-2.5 1.3-2.7ZM9.4 3.6c1.1.1 1.9 1.3 1.8 2.7-.1 1.3-1 2.3-2.1 2.2-1.1-.1-1.9-1.3-1.8-2.7.1-1.3 1-2.3 2.1-2.2Zm5.2 0c1.1-.1 2 .9 2.1 2.2.1 1.4-.7 2.6-1.8 2.7-1.1.1-2-.9-2.1-2.2-.1-1.4.7-2.6 1.8-2.7Z"/></svg>
+      </div>
+      <h1>Central Pup — AI Receptionist Demo</h1>
+      <p class="lede">Tap <strong>Talk</strong> and pretend you're a new customer calling about a groom. Allow microphone when asked.</p>
+
+      <div>
+        <span class="status" id="status" data-state="idle" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="statusText">Ready when you are</span>
+        </span>
+      </div>
+      <p class="substatus" id="substatus">You'll be talking with Ash, Central Pup's AI receptionist. Just speak naturally, like a phone call.</p>
+
+      <div class="actions">
+        <button id="talkBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15.5Zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-2.6A8 8 0 0 0 20 12h-2Z"/></svg>
+          <span id="talkLabel">Talk</span>
+        </button>
+        <button id="endBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-4.4 0-8.6 1.7-11.7 4.8-.4.4-.4 1 0 1.4l2 2c.4.4 1 .4 1.4 0C5.5 15.4 8.6 14.4 12 14.4s6.5 1 8.3 2.8c.4.4 1 .4 1.4 0l2-2c.4-.4.4-1 0-1.4C20.6 10.7 16.4 9 12 9Z" transform="rotate(135 12 12)"/></svg>
+          End call
+        </button>
+      </div>
+
+      <p class="mic-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg>
+        <span>Your phone will ask for microphone permission — tap <strong>Allow</strong>. If you tap Don't Allow by mistake, reload this page and try again. Headphones help, but aren't required.</span>
+      </p>
+
+      <section class="try" aria-label="Things to try saying">
+        <h2>Things to try saying</h2>
+        <ul>
+          <li>Hi, I have a 45-pound doodle who needs a groom. How much would that be?</li>
+          <li>What's included in a full groom?</li>
+          <li>Do you come to my house, or do I bring my dog to you?</li>
+          <li>I'd like to get on a regular schedule, every eight weeks.</li>
+        </ul>
+      </section>
+
+      <div class="facts">
+        <p class="prices">Full groom: Small (0–30 lbs) $125 &middot; Medium (31–70 lbs) $165 &middot; Large (71–99 lbs) $210 &middot; Extra large by quote</p>
+        <p>One-on-one mobile grooming at your curbside or driveway — no kennels, no cage dryers, no mileage fees. Idaho State Grooming License, AKC S.A.F.E. certified, fully insured.</p>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var AGENT_ID = "agent_40606b884dc4e6b309b92172f9";
+        var PUBLIC_KEY = "public_key_d773b3b324317419ef110";
+        var SDK_URL = "https://esm.sh/retell-client-js-sdk@3.0.4?deps=livekit-client@2.24.0,eventemitter3@5.0.4";
+
+        var talkBtn = document.getElementById("talkBtn");
+        var talkLabel = document.getElementById("talkLabel");
+        var endBtn = document.getElementById("endBtn");
+        var statusEl = document.getElementById("status");
+        var statusText = document.getElementById("statusText");
+        var substatus = document.getElementById("substatus");
+
+        var session = null;
+        var state = "idle"; // idle | connecting | live | ended | error
+        var agentTalking = false;
+        var userEnded = false;
+
+        function setState(next, headline, sub) {
+          state = next;
+          document.body.setAttribute("data-call", next);
+          statusEl.setAttribute("data-state", next);
+          statusText.textContent = headline;
+          if (sub !== undefined) substatus.textContent = sub;
+          var busy = next === "connecting" || next === "live";
+          talkBtn.disabled = busy;
+          talkLabel.textContent =
+            next === "connecting" ? "Connecting…" :
+            next === "live" ? "You're on the call" :
+            (next === "ended" || next === "error") ? "Talk again" : "Talk";
+        }
+
+        function friendlyError(err) {
+          var msg = (err && (err.message || err.name)) ? String(err.message || err.name) : String(err || "");
+          var low = msg.toLowerCase();
+          if (low.indexOf("permission") !== -1 || low.indexOf("notallowed") !== -1 || low.indexOf("denied") !== -1) {
+            return "The microphone was blocked. Allow microphone access for this page, then tap Talk again.";
+          }
+          if (low.indexOf("notfound") !== -1 || low.indexOf("no microphone") !== -1 || low.indexOf("device") !== -1) {
+            return "No microphone was found on this device. Try a phone or a computer with a mic.";
+          }
+          if (low.indexOf("network") !== -1 || low.indexOf("fetch") !== -1 || low.indexOf("failed to load") !== -1) {
+            return "The connection didn't go through. Check your internet and tap Talk again.";
+          }
+          return "Something went wrong starting the call. Tap Talk to try again.";
+        }
+
+        function handleStatus(status) {
+          var s = typeof status === "string" ? status : (status && (status.status || status.state)) || "";
+          s = String(s).toLowerCase();
+          if (s === "live" || s === "connected" || s === "active") {
+            setState("live", "You're live — say hello!", "Ash can hear you. Speak naturally, and tap End call when you're done.");
+          } else if (s === "connecting") {
+            if (state !== "live") setState("connecting", "Connecting…", "Allow microphone when asked — Ash will greet you in a moment.");
+          } else if (s === "ended" || s === "disconnected" || s === "closed") {
+            if (state !== "error") {
+              setState("ended", "Call ended", userEnded
+                ? "Thanks for trying it. Tap Talk again any time to run another test call."
+                : "Ash wrapped up the call. Tap Talk again any time to run another test.");
+            }
+            session = null;
+          }
+        }
+
+        function handleError(err) {
+          if (userEnded) return;
+          session = null;
+          setState("error", "Couldn't start the call", friendlyError(err));
+        }
+
+        function startCall() {
+          if (state === "connecting" || state === "live") return;
+          userEnded = false;
+          agentTalking = false;
+          setState("connecting", "Connecting…", "Allow microphone when asked — Ash will greet you in a moment.");
+
+          import(SDK_URL).then(function (mod) {
+            var RetellClient = mod.RetellClient || (mod.default && mod.default.RetellClient) || mod.default;
+            if (!RetellClient) throw new Error("SDK failed to load");
+            var client = new RetellClient({ key: PUBLIC_KEY });
+            session = client.createWebCall({
+              agent_id: AGENT_ID,
+              hooks: {
+                onStatus: handleStatus,
+                onError: handleError,
+                onEnd: function () { handleStatus("ended"); },
+                onAgentStartTalking: function () {
+                  agentTalking = true;
+                  if (state === "live") substatus.textContent = "Ash is speaking…";
+                },
+                onAgentStopTalking: function () {
+                  agentTalking = false;
+                  if (state === "live") substatus.textContent = "Your turn — Ash is listening.";
+                }
+              }
+            });
+            if (session && session.ready && typeof session.ready.then === "function") {
+              return session.ready;
+            }
+          }).then(function () {
+            if (state === "connecting") {
+              setState("live", "You're live — say hello!", "Ash can hear you. Speak naturally, and tap End call when you're done.");
+            }
+          }).catch(function (err) {
+            if (state === "ended" && userEnded) return;
+            handleError(err);
+          });
+        }
+
+        function endCall() {
+          userEnded = true;
+          var s = session;
+          session = null;
+          setState("ended", "Call ended", "Thanks for trying it. Tap Talk again any time to run another test call.");
+          if (!s) return;
+          try {
+            if (typeof s.end === "function") {
+              var p = s.end();
+              if (p && typeof p.catch === "function") p.catch(function () {});
+            } else if (typeof s.disconnect === "function") {
+              s.disconnect();
+            } else if (typeof s.stopCall === "function") {
+              s.stopCall();
+            }
+          } catch (e) { /* already ended */ }
+        }
+
+        talkBtn.addEventListener("click", startCall);
+        endBtn.addEventListener("click", endCall);
+      })();
+    </script>
+  </body>
+</html>
