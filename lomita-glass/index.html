@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Lomita Glass — Talk to Michelle (AI Receptionist Demo)</title>
+<title>Lomita Glass — Talk to Fernanda (AI Receptionist Demo)</title>
 <style>
 :root{--bg:#0f2a3d;--bg2:#081a28;--card:#fbf7ee;--ink:#1c2b33;--muted:#5c6b72;--accent:#e8763a;--accent2:#cf5f24;--teal:#14666b;--soft:#e2efe9;--line:#e4dccb;--live:#1f9d63;--errbg:#fdecea;--err:#8c2b1d}
 @media(prefers-color-scheme:dark){:root{--bg:#081a28;--bg2:#04101a;--card:#132a38;--ink:#f2ede1;--muted:#a9bcc4;--soft:#173a3e;--line:#264653;--errbg:#47221c;--err:#ffb9a8}}
@@ -40,11 +40,11 @@ body[data-call="connecting"] #endBtn,body[data-call="live"] #endBtn{display:inli
 <body data-call="idle">
 <main>
 <h1>Lomita Glass — AI Receptionist Demo</h1>
-<p class="lede">Tap <strong>Talk to Michelle</strong> and pretend you're a customer calling about glass work. Allow microphone when asked.</p>
+<p class="lede">Tap <strong>Talk to Fernanda</strong> and pretend you're a customer calling about glass work. Allow microphone when asked.</p>
 <div><span class="status" id="status" data-state="idle" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">Ready when you are</span></span></div>
-<p class="sub" id="substatus">You'll be talking with Michelle, Lomita Glass's AI receptionist. Just speak naturally, like a phone call.</p>
+<p class="sub" id="substatus">You'll be talking with Fernanda, Lomita Glass's AI receptionist. Just speak naturally, like a phone call.</p>
 <div class="actions">
-<button id="talkBtn" type="button"><span id="talkLabel">Talk to Michelle</span></button>
+<button id="talkBtn" type="button"><span id="talkLabel">Talk to Fernanda</span></button>
 <button id="endBtn" type="button">End call</button>
 </div>
 <div id="transcript" aria-live="polite"></div>
@@ -58,7 +58,7 @@ body[data-call="connecting"] #endBtn,body[data-call="live"] #endBtn{display:inli
 </ul></section>
 <div class="facts">
 <p class="prices">Sample pricing for simple jobs: standard single-pane window $100 · standard double-pane window $300 · standard shower door $500</p>
-<p>Michelle estimates simple jobs only, using sample prices — Lomita's real prices get loaded at setup. Large, custom, storefront, table-top, or complicated jobs go to the owner/team to price properly. Every amount is a basic estimate, confirmed after exact measurement. Demo only — no real appointment is booked. Michelle speaks English and Spanish.</p>
+<p>Fernanda estimates simple jobs only, using sample prices — Lomita's real prices get loaded at setup. Large, custom, storefront, table-top, or complicated jobs go to the owner/team to price properly. Every amount is a basic estimate, confirmed after exact measurement. Demo only — no real appointment is booked. Fernanda speaks English and Spanish.</p>
 </div>
 </main>
 <script>
@@ -77,27 +77,27 @@ function setState(next,headline,sub){state=next;document.body.setAttribute("data
 statusEl.setAttribute("data-state",next);statusText.textContent=headline;
 if(sub!==undefined)substatus.textContent=sub;
 talkBtn.disabled=(next==="connecting"||next==="live");
-talkLabel.textContent=next==="connecting"?"Connecting…":next==="live"?"You're on the call":(next==="ended"||next==="error")?"Talk to Michelle again":"Talk to Michelle";}
+talkLabel.textContent=next==="connecting"?"Connecting…":next==="live"?"You're on the call":(next==="ended"||next==="error")?"Talk to Fernanda again":"Talk to Fernanda";}
 function friendlyError(err){var msg=String((err&&(err.message||err.name))||err||"");var low=msg.toLowerCase();
-if(low.indexOf("permission")!==-1||low.indexOf("notallowed")!==-1||low.indexOf("denied")!==-1)return "The microphone was blocked. Allow microphone access for this page, then tap Talk to Michelle again.";
+if(low.indexOf("permission")!==-1||low.indexOf("notallowed")!==-1||low.indexOf("denied")!==-1)return "The microphone was blocked. Allow microphone access for this page, then tap Talk to Fernanda again.";
 if(low.indexOf("notfound")!==-1||low.indexOf("device")!==-1)return "No microphone was found on this device. Try a phone or a computer with a mic.";
-if(low.indexOf("network")!==-1||low.indexOf("fetch")!==-1||low.indexOf("failed to load")!==-1)return "The connection didn't go through. Check your internet and tap Talk to Michelle again.";
-return "Something went wrong starting the call ("+msg+"). Tap Talk to Michelle to try again.";}
+if(low.indexOf("network")!==-1||low.indexOf("fetch")!==-1||low.indexOf("failed to load")!==-1)return "The connection didn't go through. Check your internet and tap Talk to Fernanda again.";
+return "Something went wrong starting the call ("+msg+"). Tap Talk to Fernanda to try again.";}
 function renderTranscript(t){try{var items=Array.isArray(t)?t:(t&&t.transcript)||[];
 if(!items.length)return;transcriptEl.style.display="block";
-transcriptEl.innerHTML=items.map(function(i){var who=(i.role==="agent"||i.role==="assistant")?"Michelle":"You";
+transcriptEl.innerHTML=items.map(function(i){var who=(i.role==="agent"||i.role==="assistant")?"Fernanda":"You";
 var txt=String(i.content||i.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
 return "<p><b>"+who+":</b> "+txt+"</p>"}).join("");
 transcriptEl.scrollTop=transcriptEl.scrollHeight;}catch(e){}}
 function handleStatus(status){var s=typeof status==="string"?status:(status&&(status.status||status.state))||"";
 s=String(s).toLowerCase();
-if(s==="live"||s==="connected"||s==="active")setState("live","You're live — say hello!","Michelle can hear you. Speak naturally, and tap End call when you're done.");
-else if(s==="connecting"){if(state!=="live")setState("connecting","Connecting…","Allow microphone when asked — Michelle will greet you in a moment.")}
-else if(s==="ended"||s==="disconnected"||s==="closed"){if(state!=="error")setState("ended","Call ended",userEnded?"Thanks for trying it. Tap Talk to Michelle again any time.":"Michelle wrapped up the call. Tap Talk to Michelle again any time.");session=null;}}
+if(s==="live"||s==="connected"||s==="active")setState("live","You're live — say hello!","Fernanda can hear you. Speak naturally, and tap End call when you're done.");
+else if(s==="connecting"){if(state!=="live")setState("connecting","Connecting…","Allow microphone when asked — Fernanda will greet you in a moment.")}
+else if(s==="ended"||s==="disconnected"||s==="closed"){if(state!=="error")setState("ended","Call ended",userEnded?"Thanks for trying it. Tap Talk to Fernanda again any time.":"Fernanda wrapped up the call. Tap Talk to Fernanda again any time.");session=null;}}
 function handleError(err){if(userEnded)return;session=null;setState("error","Couldn't start the call",friendlyError(err));}
 function startCall(){if(state==="connecting"||state==="live")return;userEnded=false;
 transcriptEl.innerHTML="";transcriptEl.style.display="none";
-setState("connecting","Connecting…","Allow microphone when asked — Michelle will greet you in a moment.");
+setState("connecting","Connecting…","Allow microphone when asked — Fernanda will greet you in a moment.");
 var timeout=setTimeout(function(){if(state==="connecting")handleError(new Error("Connection timed out"))},25000);
 preload().then(function(mod){var RetellClient=mod.RetellClient||(mod.default&&mod.default.RetellClient)||mod.default;
 if(!RetellClient)throw new Error("SDK failed to load");
@@ -105,14 +105,14 @@ var client=new RetellClient({key:PUBLIC_KEY});
 session=client.createWebCall({agent_id:AGENT_ID,hooks:{onStatus:handleStatus,onError:handleError,
 onEnd:function(){handleStatus("ended")},
 onTranscript:renderTranscript,onUpdate:renderTranscript,
-onAgentStartTalking:function(){if(state==="live")substatus.textContent="Michelle is speaking…"},
-onAgentStopTalking:function(){if(state==="live")substatus.textContent="Your turn — Michelle is listening."}}});
+onAgentStartTalking:function(){if(state==="live")substatus.textContent="Fernanda is speaking…"},
+onAgentStopTalking:function(){if(state==="live")substatus.textContent="Your turn — Fernanda is listening."}}});
 if(session&&session.ready&&typeof session.ready.then==="function")return session.ready;
 }).then(function(){clearTimeout(timeout);
-if(state==="connecting")setState("live","You're live — say hello!","Michelle can hear you. Speak naturally, and tap End call when you're done.");
+if(state==="connecting")setState("live","You're live — say hello!","Fernanda can hear you. Speak naturally, and tap End call when you're done.");
 }).catch(function(err){clearTimeout(timeout);if(state==="ended"&&userEnded)return;handleError(err);});}
 function endCall(){userEnded=true;var s=session;session=null;
-setState("ended","Call ended","Thanks for trying it. Tap Talk to Michelle again any time.");
+setState("ended","Call ended","Thanks for trying it. Tap Talk to Fernanda again any time.");
 if(!s)return;try{if(typeof s.end==="function"){var p=s.end();if(p&&p.catch)p.catch(function(){})}
 else if(typeof s.disconnect==="function")s.disconnect();
 else if(typeof s.stopCall==="function")s.stopCall();}catch(e){}}
