@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Lomita Glass — Talk to Michelle (AI Receptionist Demo)</title>
+<style>
+:root{--bg:#0f2a3d;--bg2:#081a28;--card:#fbf7ee;--ink:#1c2b33;--muted:#5c6b72;--accent:#e8763a;--accent2:#cf5f24;--teal:#14666b;--soft:#e2efe9;--line:#e4dccb;--live:#1f9d63;--errbg:#fdecea;--err:#8c2b1d}
+@media(prefers-color-scheme:dark){:root{--bg:#081a28;--bg2:#04101a;--card:#132a38;--ink:#f2ede1;--muted:#a9bcc4;--soft:#173a3e;--line:#264653;--errbg:#47221c;--err:#ffb9a8}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));min-height:100dvh;color:var(--ink);padding:28px 16px;display:flex;justify-content:center;align-items:flex-start}
+main{width:100%;max-width:560px;background:var(--card);border-radius:28px;padding:36px 28px 30px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+h1{font-size:clamp(1.6rem,6vw,2.1rem);margin:0 0 10px;line-height:1.15}
+.lede{color:var(--muted);line-height:1.55;margin:0 auto 8px;max-width:44ch}
+.status{display:inline-flex;gap:9px;align-items:center;font-weight:800;padding:9px 16px;border-radius:999px;background:var(--soft);color:var(--teal);margin:18px 0 4px;min-height:40px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--muted)}
+.status[data-state="connecting"] .dot{background:var(--accent);animation:blink 1s infinite}
+.status[data-state="live"]{color:var(--live)}.status[data-state="live"] .dot{background:var(--live)}
+.status[data-state="error"]{background:var(--errbg);color:var(--err)}.status[data-state="error"] .dot{background:var(--err)}
+@keyframes blink{50%{opacity:.3}}
+.sub{min-height:1.5em;color:var(--muted);line-height:1.5;margin:8px auto 0;max-width:44ch}
+.actions{margin:22px 0 6px;display:grid;gap:12px;justify-items:center}
+button{cursor:pointer;border:none;-webkit-tap-highlight-color:transparent;font-family:inherit}
+#talkBtn{width:100%;max-width:360px;min-height:72px;border-radius:999px;background:linear-gradient(180deg,var(--accent),var(--accent2));color:#fff;font-size:1.3rem;font-weight:900;box-shadow:0 12px 28px rgba(207,95,36,.38)}
+#talkBtn:disabled{opacity:.45;box-shadow:none}
+#endBtn{min-height:56px;min-width:220px;padding:0 32px;border-radius:999px;background:transparent;color:var(--err);border:2px solid var(--err);font-size:1.05rem;font-weight:800;display:none}
+body[data-call="connecting"] #endBtn,body[data-call="live"] #endBtn{display:inline-block}
+#transcript{display:none;text-align:left;margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;line-height:1.55;font-size:.97rem;max-height:260px;overflow:auto}
+#transcript b{color:var(--teal)}
+.try{text-align:left;margin-top:26px}.try h2{font-size:1.02rem;margin:0 0 10px}
+.try ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.try li{border:1px solid var(--line);border-radius:14px;padding:11px 14px;color:var(--muted);line-height:1.45}
+.facts{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem;line-height:1.65}
+.facts .prices{font-weight:800;color:var(--ink)}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px;margin-top:20px;text-align:left;line-height:1.5;font-size:.95rem}
+</style>
+</head>
+<body data-call="idle">
+<main>
+<h1>Lomita Glass — AI Receptionist Demo</h1>
+<p class="lede">Tap <strong>Talk to Michelle</strong> and pretend you're a customer calling about glass work. Allow microphone when asked.</p>
+<div><span class="status" id="status" data-state="idle" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">Ready when you are</span></span></div>
+<p class="sub" id="substatus">You'll be talking with Michelle, Lomita Glass's AI receptionist. Just speak naturally, like a phone call.</p>
+<div class="actions">
+<button id="talkBtn" type="button"><span id="talkLabel">Talk to Michelle</span></button>
+<button id="endBtn" type="button">End call</button>
+</div>
+<div id="transcript" aria-live="polite"></div>
+<div class="note">Your phone will ask for microphone permission — tap <strong>Allow</strong>. If you tap Don't Allow by mistake, reload this page and try again. Headphones help, but aren't required.</div>
+<section class="try"><h2>Things to try saying</h2><ul>
+<li>"Hi, I have two foggy double-pane windows, about twelve square feet each. How much would that be?"</li>
+<li>"I need a standard glass shower door replaced."</li>
+<li>"A storefront pane at my shop is cracked."</li>
+<li>"Can you make a glass top for my table?"</li>
+</ul></section>
+<div class="facts">
+<p class="prices">Basic estimates: standard single-pane window $100 · standard double-pane window $300 · $5 per sq ft if you can estimate size · standard shower door $500 · large shower door $1,500</p>
+<p>Storefront and table-top pricing is confirmed by the Lomita Glass team after reviewing size and details. Every amount Michelle gives is a basic estimate, confirmed after exact measurement. Demo only — no real appointment is booked.</p>
+</div>
+</main>
+<script>
+(function(){
+var AGENT_ID="agent_93eb730292e23925a8550546b7";
+var PUBLIC_KEY="public_key_f3532b6941aade6b3fd00";
+var SDK_URL="https://esm.sh/retell-client-js-sdk@3.0.4?deps=livekit-client@2.24.0,eventemitter3@5.0.4";
+var talkBtn=document.getElementById("talkBtn"),talkLabel=document.getElementById("talkLabel"),
+endBtn=document.getElementById("endBtn"),statusEl=document.getElementById("status"),
+statusText=document.getElementById("statusText"),substatus=document.getElementById("substatus"),
+transcriptEl=document.getElementById("transcript");
+var session=null,state="idle",userEnded=false,sdkPromise=null;
+function preload(){if(!sdkPromise)sdkPromise=import(SDK_URL);return sdkPromise}
+preload().catch(function(){sdkPromise=null});
+function setState(next,headline,sub){state=next;document.body.setAttribute("data-call",next);
+statusEl.setAttribute("data-state",next);statusText.textContent=headline;
+if(sub!==undefined)substatus.textContent=sub;
+talkBtn.disabled=(next==="connecting"||next==="live");
+talkLabel.textContent=next==="connecting"?"Connecting…":next==="live"?"You're on the call":(next==="ended"||next==="error")?"Talk to Michelle again":"Talk to Michelle";}
+function friendlyError(err){var msg=String((err&&(err.message||err.name))||err||"");var low=msg.toLowerCase();
+if(low.indexOf("permission")!==-1||low.indexOf("notallowed")!==-1||low.indexOf("denied")!==-1)return "The microphone was blocked. Allow microphone access for this page, then tap Talk to Michelle again.";
+if(low.indexOf("notfound")!==-1||low.indexOf("device")!==-1)return "No microphone was found on this device. Try a phone or a computer with a mic.";
+if(low.indexOf("network")!==-1||low.indexOf("fetch")!==-1||low.indexOf("failed to load")!==-1)return "The connection didn't go through. Check your internet and tap Talk to Michelle again.";
+return "Something went wrong starting the call ("+msg+"). Tap Talk to Michelle to try again.";}
+function renderTranscript(t){try{var items=Array.isArray(t)?t:(t&&t.transcript)||[];
+if(!items.length)return;transcriptEl.style.display="block";
+transcriptEl.innerHTML=items.map(function(i){var who=(i.role==="agent"||i.role==="assistant")?"Michelle":"You";
+var txt=String(i.content||i.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+return "<p><b>"+who+":</b> "+txt+"</p>"}).join("");
+transcriptEl.scrollTop=transcriptEl.scrollHeight;}catch(e){}}
+function handleStatus(status){var s=typeof status==="string"?status:(status&&(status.status||status.state))||"";
+s=String(s).toLowerCase();
+if(s==="live"||s==="connected"||s==="active")setState("live","You're live — say hello!","Michelle can hear you. Speak naturally, and tap End call when you're done.");
+else if(s==="connecting"){if(state!=="live")setState("connecting","Connecting…","Allow microphone when asked — Michelle will greet you in a moment.")}
+else if(s==="ended"||s==="disconnected"||s==="closed"){if(state!=="error")setState("ended","Call ended",userEnded?"Thanks for trying it. Tap Talk to Michelle again any time.":"Michelle wrapped up the call. Tap Talk to Michelle again any time.");session=null;}}
+function handleError(err){if(userEnded)return;session=null;setState("error","Couldn't start the call",friendlyError(err));}
+function startCall(){if(state==="connecting"||state==="live")return;userEnded=false;
+transcriptEl.innerHTML="";transcriptEl.style.display="none";
+setState("connecting","Connecting…","Allow microphone when asked — Michelle will greet you in a moment.");
+var timeout=setTimeout(function(){if(state==="connecting")handleError(new Error("Connection timed out"))},25000);
+preload().then(function(mod){var RetellClient=mod.RetellClient||(mod.default&&mod.default.RetellClient)||mod.default;
+if(!RetellClient)throw new Error("SDK failed to load");
+var client=new RetellClient({key:PUBLIC_KEY});
+session=client.createWebCall({agent_id:AGENT_ID,hooks:{onStatus:handleStatus,onError:handleError,
+onEnd:function(){handleStatus("ended")},
+onTranscript:renderTranscript,onUpdate:renderTranscript,
+onAgentStartTalking:function(){if(state==="live")substatus.textContent="Michelle is speaking…"},
+onAgentStopTalking:function(){if(state==="live")substatus.textContent="Your turn — Michelle is listening."}}});
+if(session&&session.ready&&typeof session.ready.then==="function")return session.ready;
+}).then(function(){clearTimeout(timeout);
+if(state==="connecting")setState("live","You're live — say hello!","Michelle can hear you. Speak naturally, and tap End call when you're done.");
+}).catch(function(err){clearTimeout(timeout);if(state==="ended"&&userEnded)return;handleError(err);});}
+function endCall(){userEnded=true;var s=session;session=null;
+setState("ended","Call ended","Thanks for trying it. Tap Talk to Michelle again any time.");
+if(!s)return;try{if(typeof s.end==="function"){var p=s.end();if(p&&p.catch)p.catch(function(){})}
+else if(typeof s.disconnect==="function")s.disconnect();
+else if(typeof s.stopCall==="function")s.stopCall();}catch(e){}}
+talkBtn.addEventListener("click",startCall);
+endBtn.addEventListener("click",endCall);
+})();
+</script>
+</body>
+</html>
